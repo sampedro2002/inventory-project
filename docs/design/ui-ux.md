@@ -291,3 +291,37 @@ Mobile                               Desktop (3-4 column grid)
 | Link: Public catalog           |
 +--------------------------------+
 ```
+
+## 4. Design tokens
+
+Defined as CSS variables in `src/app/globals.css` and exposed to Tailwind v4 with `@theme`
+(ADR-0009). Dark mode uses the `.dark` class on `<html>`; the choice is saved in `ui-store` (ADR-0005).
+
+### 4.1 Colors
+
+| Token | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `--color-background` | `#FFFFFF` | `#0B1120` | Page background |
+| `--color-foreground` | `#0F172A` | `#E2E8F0` | Main text |
+| `--color-card` | `#FFFFFF` | `#111827` | Cards, dialogs |
+| `--color-muted` | `#F1F5F9` | `#1E293B` | Table header, secondary surfaces |
+| `--color-muted-foreground` | `#475569` | `#94A3B8` | Secondary text, help text |
+| `--color-border` | `#E2E8F0` | `#334155` | Borders, dividers, inputs |
+| `--color-primary` | `#1D4ED8` | `#60A5FA` | Main buttons, links, active menu |
+| `--color-primary-foreground` | `#FFFFFF` | `#0B1120` | Text on primary |
+| `--color-destructive` | `#B91C1C` | `#F87171` | Delete, errors |
+| `--color-success` | `#15803D` | `#4ADE80` | IN movements, success toasts |
+| `--color-warning` | `#B45309` | `#FBBF24` | Low stock |
+| `--color-ring` | `#2563EB` | `#93C5FD` | Focus ring |
+
+Measured contrast (WCAG 2.1, minimum 4.5:1 for normal text):
+
+| Pair | Light | Dark |
+| --- | --- | --- |
+| foreground on background | 17.85 | 15.27 |
+| muted-foreground on background | 7.58 | 7.34 |
+| muted-foreground on muted | 6.92 | 5.71 |
+| primary-foreground on primary | 6.70 | 7.41 |
+| destructive text on background | 6.47 | 6.81 |
+| success text on background | 5.02 | 10.81 |
+| warning text on background | 5.02 | 11.28 |
