@@ -215,3 +215,48 @@ New movement (sheet on mobile, dialog on desktop):
 - IN / OUT are shown with the words "IN" and "OUT" and a +/- sign, not only with color.
 - A 409 for insufficient stock is shown under Quantity.
 - "Add movement" from a product row opens this form with the product already selected (`movement-draft-store`).
+
+### S6. Categories `/categories`
+
+```text
+Mobile                               Desktop
++--------------------------------+   +------------------------------------------+
+| Categories       [+ New]       |   | Categories                       [+ New] |
+| Cables              [Edit][Del]|   | Name             Products   Actions      |
+| Peripherals         [Edit][Del]|   | Cables               12     [Edit][Del]  |
+| ...                            |   | Peripherals          30     [Edit][Del]  |
++--------------------------------+   +------------------------------------------+
+New / Edit: small dialog with one field "Name *" and [Cancel] [Save].
+```
+
+- OPERATOR sees the list without buttons. Delete of a category with products shows the 409 message.
+
+### S7. Suppliers `/suppliers` (form with Formik)
+
+```text
+Mobile                               Desktop
++--------------------------------+   +-----------------------------------------------+
+| Suppliers        [+ New]       |   | Suppliers                             [+ New] |
+| +----------------------------+ |   | Name           Email              Phone       |
+| | TecnoAndes                 | |   | TecnoAndes     ventas@ta.ec       0991234567  |
+| | ventas@ta.ec  0991234567   | |   | ...                         [Edit][Delete]    |
+| | [Edit] [Delete]            | |   +-----------------------------------------------+
+| +----------------------------+ |
++--------------------------------+
+Form: Name *, Email, Phone, [Cancel] [Save supplier]
+```
+
+### S8. Users `/users` (ADMIN only)
+
+```text
+Mobile                               Desktop
++--------------------------------+   +-----------------------------------------------+
+| Users            [+ New user]  |   | Users                            [+ New user] |
+| Ana Perez         OPERATOR     |   | Name        Email          Role      Active   |
+| ana@inv.ec        Active       |   | Ana Perez   ana@inv.ec     OPERATOR  Yes      |
+| [Edit] [Deactivate]            |   | ...                        [Edit][Deactivate] |
++--------------------------------+   +-----------------------------------------------+
+Form: Name *, Email *, Role * (ADMIN / OPERATOR), Password * (min 12), Active.
+```
+
+- An OPERATOR who opens `/users` by URL sees "You do not have permission to see this page" (403 from the server).
