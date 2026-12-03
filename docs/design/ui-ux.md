@@ -30,3 +30,57 @@ Not part of these wireframes: `/lab/chakra` and `/lab/mui` (comparison demos, IP
 
 Breakpoints (Tailwind): **mobile** first (360 px), `md` 768 px (tablet), `lg` 1024 px and up
 (desktop). RF-08 checks 360, 768 and 1280 px.
+
+## 2. Layout (app shell)
+
+Private screens (S2 to S8) share one layout (`src/app/(dashboard)/layout.tsx`, IP-29).
+
+Mobile (360 px): top bar with a menu button; the menu opens as a full-height drawer.
+
+```text
++--------------------------------+
+| [=]  InventoryWeb        [o/*] |   [=] menu button   [o/*] theme toggle
++--------------------------------+
+|                                |
+|  Page title                    |
+|  ----------------------------  |
+|  page content (one column)     |
+|                                |
++--------------------------------+
+
+Drawer (opened with [=], closed with Esc or [x]):
++----------------------+
+| InventoryWeb     [x] |
+| Dashboard            |
+| Products             |
+| Movements            |
+| Categories           |
+| Suppliers            |
+| Users      (ADMIN)   |
+| -------------------- |
+| Ana Perez - OPERATOR |
+| [ Sign out ]         |
++----------------------+
+```
+
+Desktop (1024 px and up): fixed sidebar on the left, content on the right.
+
+```text
++---------------+------------------------------------------------+
+| InventoryWeb  |  Page title                    [o/*] Ana P. v  |
+|               +------------------------------------------------+
+| > Dashboard   |                                                |
+|   Products    |   page content (grid / table)                  |
+|   Movements   |                                                |
+|   Categories  |                                                |
+|   Suppliers   |                                                |
+|   Users       |                                                |
+|               |                                                |
+| [ Sign out ]  |                                                |
++---------------+------------------------------------------------+
+```
+
+Rules:
+- "Users" is hidden for OPERATOR (IP-37). Hiding is only for usability; the server still answers 403 (RF-02).
+- The current page is marked with `aria-current="page"` and a left bar, not only with color.
+- A toast area sits at the bottom (mobile) or bottom right (desktop) for success, error and `stock.low` alerts.
