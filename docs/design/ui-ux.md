@@ -415,3 +415,41 @@ From shadcn/ui (ADR-0009), copied into `src/components/ui/`, plus a few app comp
 | `ConfirmDialog` | app | Delete and deactivate |
 | `RenderBadge` | app | S2, S3, S9, S10, S11 (ADR-0007) |
 | `StatCard` | app | S2 |
+
+## 6. Accessibility checklist
+
+Checked in each PR of IP-29, IP-30, IP-31, IP-32 and IP-54.
+
+**Contrast**
+- [ ] Text 4.5:1 or more, large text and UI borders 3:1 or more (table in 4.1).
+- [ ] Both themes checked.
+- [ ] State is never shown by color only: LOW STOCK, IN / OUT and errors also use text.
+
+**Labels and forms**
+- [ ] Every input has a visible `<Label>`; required fields marked with `*` and "required" in the text.
+- [ ] Error text under the field, linked with `aria-describedby`; the field gets `aria-invalid="true"`.
+- [ ] On submit with errors, focus moves to the first invalid field.
+- [ ] Buttons with only an icon have `aria-label` (menu, close, theme, row actions).
+
+**Keyboard**
+- [ ] Everything works with Tab, Shift+Tab, Enter, Space and Esc.
+- [ ] Visible focus ring (`--color-ring`, 2 px) on every interactive element.
+- [ ] Dialogs and the mobile drawer trap focus and return it on close (Radix does this).
+- [ ] A "Skip to content" link is the first focusable element.
+
+**Messages**
+- [ ] Toasts use `role="status"`; errors use `role="alert"`.
+- [ ] Error messages say what happened and what to do; they never show stack traces or internal details (RF-10).
+- [ ] Loading states announce "Loading..." to screen readers.
+- [ ] Confirmation before any delete.
+
+**Responsive (RF-08)**
+- [ ] No horizontal page scroll at 360, 768 and 1280 px (wide tables scroll inside their own container).
+- [ ] Touch targets 44 x 44 px on mobile.
+- [ ] Text can zoom to 200% without losing content.
+
+## 7. Open points
+
+- Final product name and logo (text "InventoryWeb" for now).
+- Whether the wireframes are moved to Figma (optional, Daniel).
+- Dashboard chart library (IP-16 / IP-29).
