@@ -362,3 +362,32 @@ Minimum touch target: 44 x 44 px for buttons and menu items on mobile.
 | `--radius-sm` | 4 px | Badges, checkboxes |
 | `--radius-md` | 8 px | Buttons, inputs |
 | `--radius-lg` | 12 px | Cards, dialogs |
+
+### 4.5 Example (for IP-29)
+
+```css
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --primary: #1d4ed8;
+  --primary-foreground: #ffffff;
+  /* ...rest of section 4.1 */
+}
+
+.dark {
+  --background: #0b1120;
+  --foreground: #e2e8f0;
+  --primary: #60a5fa;
+  --primary-foreground: #0b1120;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --radius-md: 8px;
+}
+```
