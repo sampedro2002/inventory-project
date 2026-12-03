@@ -1,7 +1,20 @@
-# Architecture Decision Records — Inventory Management System
+# Architecture decision log
 
-Formato: Contexto · Decisión · Alternativas · Consecuencias. Estado inicial: **Propuesto**; el equipo
-los pasa a **Aceptado** en la retro del sprint 1. Cada ADR tiene su tarea en Jira (IP-18..IP-28).
+| ADR | Decision | Jira | Status |
+| --- | --- | --- | --- |
+| [ADR-0001](#adr-0001--una-app-nextjs--módulos-independientes-en-services-ip-18) | One Next.js app with independent modules in `services/` | IP-18 | Proposed |
+| [ADR-0002](#adr-0002--nextjs-app-router--typescript-estricto-ip-19) | Next.js App Router with strict TypeScript | IP-19 | Proposed |
+| [ADR-0003](./ADR-0003-postgresql-prisma.md) | PostgreSQL and Prisma | IP-20 | Proposed |
+| [ADR-0004](./ADR-0004-authentication-and-roles.md) | Authentication and roles | IP-21 | Proposed |
+| [ADR-0005](#adr-0005--tanstack-query--zustand-ip-22) | TanStack Query + Zustand | IP-22 | Proposed |
+| [ADR-0006](#adr-0006--react-hook-form--zod-formik-como-comparación-ip-23) | React Hook Form + Zod; Formik as comparison | IP-23 | Proposed |
+| [ADR-0007](#adr-0007--una-ruta-por-estrategia-de-rendering-ip-24) | One route per rendering strategy | IP-24 | Proposed |
+| [ADR-0008](./ADR-0008-communication-mechanisms.md) | Communication mechanisms | IP-25 | Proposed |
+| [ADR-0009](#adr-0009--tailwind--shadcnui-chakra-y-mui-en-lab-ip-26) | Tailwind + shadcn/ui; Chakra and MUI in `/lab` | IP-26 | Proposed |
+| [ADR-0010](#adr-0010--pruebas-con-vitest-y-playwright-ci-en-github-actions-ip-27) | Tests with Vitest and Playwright; CI in GitHub Actions | IP-27 | Proposed |
+| [ADR-0011](#adr-0011--despliegue-vercel--neon-con-respaldo-en-docker-compose-ip-28) | Vercel + Neon deployment with Docker Compose fallback | IP-28 | Proposed |
+
+Acceptance is recorded after the Sprint 1 retrospective.
 Alcance de referencia: `docs/planning/implementation-plan.md`.
 
 ---
