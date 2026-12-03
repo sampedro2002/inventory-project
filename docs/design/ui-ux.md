@@ -260,3 +260,34 @@ Form: Name *, Email *, Role * (ADMIN / OPERATOR), Password * (min 12), Active.
 ```
 
 - An OPERATOR who opens `/users` by URL sees "You do not have permission to see this page" (403 from the server).
+
+### S9 and S10. Public catalog `/catalog` (ISR) and `/catalog-static` (Jamstack)
+
+Same visual design; only the rendering badge and the data source change (ADR-0007).
+
+```text
+Mobile                               Desktop (3-4 column grid)
++--------------------------------+   +-----------------------------------------------+
+| InventoryWeb catalog  ISR 10:30|   | InventoryWeb catalog              ISR 10:30   |
+| +----------------------------+ |   | +---------+ +---------+ +---------+ +--------+ |
+| | Cable HDMI                 | |   | | Cable   | | Mouse   | | Teclado | | ...    | |
+| | A-001                      | |   | | HDMI    | | USB     | |         | |        | |
+| | $4.50    In stock: 2       | |   | | $4.50   | | $8.00   | | $15.00  | |        | |
+| +----------------------------+ |   | +---------+ +---------+ +---------+ +--------+ |
+| [< Prev]  1 / 7   [Next >]     |   | [< Prev]                          [Next >]    |
++--------------------------------+   +-----------------------------------------------+
+```
+
+- Only public fields: name, SKU, price, stock (API contract 6.1). No sign-in.
+- `/catalog-static` shows "Jamstack" in the badge and a skeleton while the browser loads the data.
+
+### S11. About `/about` (SSG)
+
+```text
++--------------------------------+
+| About InventoryWeb  SSG 08:00  |
+| Short text: what the app does, |
+| team, course, technologies.    |
+| Link: Public catalog           |
++--------------------------------+
+```
