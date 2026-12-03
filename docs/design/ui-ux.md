@@ -391,3 +391,27 @@ Minimum touch target: 44 x 44 px for buttons and menu items on mobile.
   --radius-md: 8px;
 }
 ```
+
+## 5. Reusable components
+
+From shadcn/ui (ADR-0009), copied into `src/components/ui/`, plus a few app components.
+
+| Component | Source | Used in |
+| --- | --- | --- |
+| `Button` (primary, secondary, destructive, ghost) | shadcn/ui | All screens |
+| `Input`, `Label`, `Select`, `Checkbox`, `RadioGroup` | shadcn/ui | Forms S1, S4, S5, S7, S8, filters |
+| `Dialog` / `Sheet` | shadcn/ui | Forms (dialog on desktop, sheet on mobile), delete confirmation |
+| `Table` | shadcn/ui | S3, S5, S6, S7, S8 on desktop |
+| `Card` | shadcn/ui | Dashboard indicators, mobile lists, catalog |
+| `Badge` | shadcn/ui | LOW STOCK, IN / OUT, role, active |
+| `Toast` (Sonner) | shadcn/ui | Success, error, `stock.low` alerts |
+| `Skeleton` | shadcn/ui | Loading states |
+| `AppShell` (sidebar + top bar + drawer) | app | S2 to S8 |
+| `ThemeToggle` | app | Top bar |
+| `FilterBar` | app | S3 |
+| `Pagination` | app | S3, S5, S9, S10 |
+| `EmptyState` | app | All lists |
+| `ErrorState` (message + Retry) | app | All lists (RF-10) |
+| `ConfirmDialog` | app | Delete and deactivate |
+| `RenderBadge` | app | S2, S3, S9, S10, S11 (ADR-0007) |
+| `StatCard` | app | S2 |
