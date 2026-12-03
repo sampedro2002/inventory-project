@@ -183,3 +183,35 @@ Mobile (full-screen sheet)           Desktop (dialog, 2 columns)
 
 - Stock is not edited here; it changes only through movements (IP-9).
 - Error text under each field, linked with `aria-describedby`. Server errors (400 / 409) are shown on the field (ADR-0006).
+
+### S5. Movements `/movements`
+
+```text
+Mobile                               Desktop
++--------------------------------+   +------------------------------------------------+
+| Movements                      |   | Movements                    [+ New movement]  |
+| [+ New movement]               |   | Date        Product      Type  Qty  User       |
+| +----------------------------+ |   | 03/12 10:40 Cable HDMI   OUT    3   Ana P.     |
+| | 03/12 10:40   OUT  -3      | |   | 03/12 09:15 Mouse USB    IN    20   Luis T.    |
+| | Cable HDMI - Ana P.        | |   | ...                                            |
+| +----------------------------+ |   | [< Prev]                            [Next >]   |
+| [< Prev]  1 / 4   [Next >]     |   +------------------------------------------------+
++--------------------------------+
+
+New movement (sheet on mobile, dialog on desktop):
++--------------------------------+
+| New movement              [x]  |
+| Product *      [Search...   v] |
+| Type *         (o) IN  ( ) OUT |
+| Quantity *     [_____]         |
+|   Current stock: 5             |
+| Reason         [_____________] |
+| ! Not enough stock (5 left)    |
+| [Cancel]    [Register movement]|
++--------------------------------+
+```
+
+- Both roles can register movements; nobody can edit or delete history (IP-8).
+- IN / OUT are shown with the words "IN" and "OUT" and a +/- sign, not only with color.
+- A 409 for insufficient stock is shown under Quantity.
+- "Add movement" from a product row opens this form with the product already selected (`movement-draft-store`).
