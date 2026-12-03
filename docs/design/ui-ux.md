@@ -84,3 +84,55 @@ Rules:
 - "Users" is hidden for OPERATOR (IP-37). Hiding is only for usability; the server still answers 403 (RF-02).
 - The current page is marked with `aria-current="page"` and a left bar, not only with color.
 - A toast area sits at the bottom (mobile) or bottom right (desktop) for success, error and `stock.low` alerts.
+
+## 3. Wireframes per screen
+
+Each screen shows its states: **loading** (skeleton), **empty**, **error** (message + Retry) and
+**success** (RF-10).
+
+### S1. Login `/login`
+
+```text
+Mobile                               Desktop (centered card, max 400 px)
++--------------------------------+   +--------------------------------------+
+|          InventoryWeb          |   |                                      |
+|                                |   |        +----------------------+      |
+|  Email                         |   |        |    InventoryWeb      |      |
+|  [____________________________]|   |        |  Email               |      |
+|  Password                      |   |        |  [________________]  |      |
+|  [____________________________]|   |        |  Password            |      |
+|                                |   |        |  [________________]  |      |
+|  ! Email or password is wrong  |   |        |  [    Sign in     ]  |      |
+|                                |   |        +----------------------+      |
+|  [         Sign in          ]  |   |                                      |
++--------------------------------+   +--------------------------------------+
+```
+
+- Generic error for wrong credentials (RF-01); it does not say which field is wrong.
+- Button shows "Signing in..." and is disabled while sending.
+
+### S2. Dashboard `/dashboard` (SSR)
+
+```text
+Mobile                               Desktop
++--------------------------------+   +------------------------------------------------+
+| Dashboard        SSR 10:42:15  |   | Dashboard                        SSR 10:42:15  |
+| +----------------------------+ |   | +----------+ +----------+ +---------+ +-------+ |
+| | Active products        124 | |   | | Active   | | Value    | | Low     | | Moves | |
+| +----------------------------+ |   | | products | | $ 18,240 | | stock   | | today | |
+| | Inventory value   $ 18,240 | |   | |   124    | |          | |   7     | |  15   | |
+| +----------------------------+ |   | +----------+ +----------+ +---------+ +-------+ |
+| | Low stock                7 | |   | Movements, last 7 days (IN / OUT bars)        |
+| +----------------------------+ |   | |  ||  ||  ||  |   ||  ||  ||                  |
+| | Movements today         15 | |   | +---------------------------------------------+ |
+| +----------------------------+ |   | Low stock products                [See all >] |
+| Movements, last 7 days         |   | SKU      Name          Stock   Min            |
+| [ bar chart, full width ]      |   | A-001    Cable HDMI        2     5            |
+| Low stock products   [See all] |   | ...                                            |
+| A-001 Cable HDMI      2 / 5    |   +------------------------------------------------+
++--------------------------------+
+```
+
+- The four indicators come from IP-16 (RF-06). On mobile the cards stack; on desktop they are a 4-column grid.
+- "SSR 10:42:15" is the `RenderBadge` (ADR-0007).
+- On `stock.low` a toast appears and the cards refresh (RF-07).
