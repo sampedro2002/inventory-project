@@ -136,3 +136,50 @@ Mobile                               Desktop
 - The four indicators come from IP-16 (RF-06). On mobile the cards stack; on desktop they are a 4-column grid.
 - "SSR 10:42:15" is the `RenderBadge` (ADR-0007).
 - On `stock.low` a toast appears and the cards refresh (RF-07).
+
+### S3. Products `/products` (CSR)
+
+```text
+Mobile (list of cards)               Desktop (table)
++--------------------------------+   +-------------------------------------------------+
+| Products               CSR     |   | Products                     CSR  [+ New product]|
+| [Search name or SKU_________]  |   | [Search________] [Category v] [ ] Low stock only |
+| [Category v] [ ] Low stock     |   | SKU    Name         Category  Price  Stock Min   |
+| [+ New product]   (ADMIN)      |   | A-001  Cable HDMI   Cables    4.50    2*    5 [..]|
+| +----------------------------+ |   | A-002  Mouse USB    Periph.   8.00   40     10 [..]|
+| | Cable HDMI       LOW STOCK | |   | ...                                             |
+| | A-001 - Cables             | |   | Showing 1-20 of 124        [< Prev] [Next >]    |
+| | $4.50   Stock 2 / Min 5    | |   +-------------------------------------------------+
+| | [Movement] [Edit] [Delete] | |   [..] row menu: Add movement, Edit, Delete (ADMIN)
+| +----------------------------+ |   * low stock: "LOW" text badge + warning color
+| [< Prev]   1 / 7   [Next >]    |
++--------------------------------+
+```
+
+- Filters live in the `inventory-filters-store` (ADR-0005) and are sent to `GET /api/products` (RF-05).
+- Low stock is shown with the text "LOW STOCK", not only with color.
+- Edit and Delete are visible only for ADMIN. Delete asks for confirmation; a 409 shows
+  "This product has movements and cannot be deleted. Deactivate it instead."
+- Empty state: "No products match your filters" + "Clear filters".
+
+### S4. Product form (dialog, React Hook Form + Zod)
+
+```text
+Mobile (full-screen sheet)           Desktop (dialog, 2 columns)
++--------------------------------+   +----------------------------------------------+
+| New product               [x]  |   | New product                              [x] |
+| SKU *                          |   | SKU *               Name *                   |
+| [A-003_______________________] |   | [__________]        [______________________] |
+| Name *                         |   | Category *          Supplier *               |
+| [____________________________] |   | [Select v]          [Select v]               |
+| ! Name is required             |   | Price (USD) *       Minimum stock            |
+| Category *       [Select     v]|   | [_______]           [_______]                |
+| Supplier *       [Select     v]|   |                                              |
+| Price (USD) *    [__________]  |   |              [Cancel]  [Save product]        |
+| Minimum stock    [__________]  |   +----------------------------------------------+
+| [Cancel]        [Save product] |
++--------------------------------+
+```
+
+- Stock is not edited here; it changes only through movements (IP-9).
+- Error text under each field, linked with `aria-describedby`. Server errors (400 / 409) are shown on the field (ADR-0006).
