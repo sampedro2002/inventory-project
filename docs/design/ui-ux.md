@@ -325,3 +325,40 @@ Measured contrast (WCAG 2.1, minimum 4.5:1 for normal text):
 | destructive text on background | 6.47 | 6.81 |
 | success text on background | 5.02 | 10.81 |
 | warning text on background | 5.02 | 11.28 |
+
+### 4.2 Typography
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--font-sans` | `"Inter", system-ui, sans-serif` | All text |
+| `--font-mono` | `ui-monospace, "Cascadia Code", monospace` | SKU, codes |
+| `text-xs` | 12 px / 16 px | Badges, table meta |
+| `text-sm` | 14 px / 20 px | Tables, help text, labels |
+| `text-base` | 16 px / 24 px | Body text, inputs (16 px avoids zoom on mobile) |
+| `text-lg` | 18 px / 28 px | Card titles |
+| `text-xl` | 20 px / 28 px | Page titles on mobile |
+| `text-2xl` | 24 px / 32 px | Page titles on desktop, dashboard numbers |
+| Weights | 400 regular, 500 medium, 600 semibold | Body, labels, titles |
+
+### 4.3 Spacing
+
+Tailwind 4 px scale. Used values:
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `1` | 4 px | Icon to text gap |
+| `2` | 8 px | Between label and input |
+| `3` | 12 px | Inside small cards |
+| `4` | 16 px | Page padding on mobile, between form fields |
+| `6` | 24 px | Page padding on desktop, between sections |
+| `8` | 32 px | Between page blocks |
+
+Minimum touch target: 44 x 44 px for buttons and menu items on mobile.
+
+### 4.4 Border radius
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--radius-sm` | 4 px | Badges, checkboxes |
+| `--radius-md` | 8 px | Buttons, inputs |
+| `--radius-lg` | 12 px | Cards, dialogs |
