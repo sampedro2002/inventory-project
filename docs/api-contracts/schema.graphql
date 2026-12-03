@@ -1,0 +1,60 @@
+# GraphQL — POST /api/graphql (graphql-yoga)
+# Query.inventorySummary: ADMIN y OPERATOR.
+# Mutation.updateMinStock: solo ADMIN (FORBIDDEN si no).
+# Decimal y DateTime se serializan como string, igual que en REST.
+
+scalar DateTime
+scalar Decimal
+
+enum Role {
+  ADMIN
+  OPERATOR
+}
+
+type Category {
+  id: ID!
+  name: String!
+}
+
+type Supplier {
+  id: ID!
+  name: String!
+}
+
+type Product {
+  id: ID!
+  sku: String!
+  name: String!
+  price: Decimal!
+  stock: Int!
+  minStock: Int!
+  active: Boolean!
+  category: Category!
+  supplier: Supplier!
+}
+
+"Totales del inventario para el dashboard."
+type InventorySummary {
+  totalProducts: Int!
+  activeProducts: Int!
+  lowStockCount: Int!
+  totalUnits: Int!
+  "Σ(price × stock) de productos activos."
+  inventoryValue: Decimal!
+  currency: String!
+  generatedAt: DateTime!
+}
+
+type Query {
+  inventorySummary: InventorySummary!
+}
+
+input UpdateMinStockInput {
+  productId: ID!
+  "Nuevo mínimo, entero ≥ 0."
+  minStock: Int!
+}
+
+type Mutation {
+  updateMinStock(input: UpdateMinStockInput!): Product!
+}

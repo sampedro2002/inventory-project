@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package inventory.pricing.v1;
+
+// Demo de valoración: `stock-client.ts` envía SKU + cantidad a `pricing-server.ts`
+// y recibe precios unitarios y subtotales. No modifica la base de datos.
+service PricingService {
+  // Precio unitario de un producto.
+  rpc GetProductPrice(GetProductPriceRequest) returns (GetProductPriceResponse);
+
+  // Valoración de una lista de líneas de stock.
+  rpc GetInventoryValuation(GetInventoryValuationRequest)
+      returns (GetInventoryValuationResponse);
+}
+
+message GetProductPriceRequest {
+  string sku = 1;
+}
+
+message GetProductPriceResponse {
+  string sku = 1;
+  string currency = 2;          // ISO 4217, p. ej. "USD"
+  int64 unit_price_cents = 3;   // precio en centavos, sin flotantes
+}
+
+message StockLine {
+  string sku = 1;
+  int32 quantity = 2;
+}
+
+message GetInventoryValuationRequest {
+  string currency = 1;
+  repeated StockLine lines = 2;
+}
+
+message ValuationLine {
+  string sku = 1;
+  int32 quantity = 2;
+  int64 unit_price_cents = 3;
+  int64 subtotal_cents = 4;
+}
+
+message GetInventoryValuationResponse {
+  string currency = 1;
+  int64 total_cents = 2;
+  repeated ValuationLine lines = 3;
+  // SKUs desconocidos para el pricing-service (precio 0, no abortan la demo).
+  repeated string unknown_skus = 4;
+}

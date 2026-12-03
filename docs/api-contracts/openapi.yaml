@@ -1,0 +1,682 @@
+openapi: 3.0.3
+info:
+  title: Inventory Management API
+  version: 1.0.0
+  description: |
+    API REST del mini proyecto de inventario. Una sola app Next.js en la raíz.
+    Autenticación por cookie de sesión (Auth.js). Errores uniformes:
+    `{ "error": { "code", "message", "requestId" } }`.
+servers:
+  - url: http://localhost:3000
+    description: Desarrollo local
+tags:
+  - name: Products
+  - name: Categories
+  - name: Suppliers
+  - name: Movements
+  - name: Users
+  - name: Public
+  - name: Health
+
+paths:
+  /api/products:
+    get:
+      tags: [Products]
+      summary: Listar productos
+      description: Búsqueda por nombre/SKU, filtro por categoría y stock bajo, paginación en servidor.
+      parameters:
+        - $ref: "#/components/parameters/Search"
+        - $ref: "#/components/parameters/CategoryId"
+        - name: lowStock
+          in: query
+          schema: { type: boolean }
+          description: Solo productos con `stock < minStock`.
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Página de productos
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaginatedProducts" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      tags: [Products]
+      summary: Crear producto (ADMIN)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductInput" }
+      responses:
+        "201":
+          description: Producto creado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /api/products/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Products]
+      summary: Obtener producto
+      responses:
+        "200":
+          description: Producto
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [Products]
+      summary: Editar producto (ADMIN)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductUpdate" }
+      responses:
+        "200":
+          description: Producto actualizado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      tags: [Products]
+      summary: Dar de baja producto (ADMIN)
+      description: Baja lógica (`active = false`); no borra el historial de movimientos.
+      responses:
+        "204":
+          description: Producto desactivado
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/categories:
+    get:
+      tags: [Categories]
+      summary: Listar categorías
+      responses:
+        "200":
+          description: Categorías con número de productos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Category" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      tags: [Categories]
+      summary: Crear categoría (ADMIN)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CategoryInput" }
+      responses:
+        "201":
+          description: Categoría creada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Category" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /api/categories/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    patch:
+      tags: [Categories]
+      summary: Editar categoría (ADMIN)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CategoryUpdate" }
+      responses:
+        "200":
+          description: Categoría actualizada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Category" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      tags: [Categories]
+      summary: Eliminar categoría (ADMIN)
+      responses:
+        "204":
+          description: Categoría eliminada
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: La categoría tiene productos asociados
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /api/suppliers:
+    get:
+      tags: [Suppliers]
+      summary: Listar proveedores
+      responses:
+        "200":
+          description: Proveedores
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Supplier" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      tags: [Suppliers]
+      summary: Crear proveedor (ADMIN)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SupplierInput" }
+      responses:
+        "201":
+          description: Proveedor creado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Supplier" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /api/suppliers/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    patch:
+      tags: [Suppliers]
+      summary: Editar proveedor (ADMIN)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SupplierUpdate" }
+      responses:
+        "200":
+          description: Proveedor actualizado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Supplier" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      tags: [Suppliers]
+      summary: Eliminar proveedor (ADMIN)
+      responses:
+        "204":
+          description: Proveedor eliminado
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: El proveedor tiene productos asociados
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /api/movements:
+    get:
+      tags: [Movements]
+      summary: Listar movimientos
+      parameters:
+        - $ref: "#/components/parameters/ProductId"
+        - name: type
+          in: query
+          schema: { $ref: "#/components/schemas/MovementType" }
+        - name: from
+          in: query
+          schema: { type: string, format: date-time }
+        - name: to
+          in: query
+          schema: { type: string, format: date-time }
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Página de movimientos
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaginatedMovements" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      tags: [Movements]
+      summary: Registrar entrada o salida (ADMIN y OPERATOR)
+      description: |
+        Crea el movimiento y actualiza `Product.stock` en una sola transacción.
+        `OUT` con cantidad mayor al stock devuelve `409 INSUFFICIENT_STOCK`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MovementInput" }
+      responses:
+        "201":
+          description: Movimiento creado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Movement" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: Stock insuficiente
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /api/users:
+    get:
+      tags: [Users]
+      summary: Listar usuarios (ADMIN)
+      responses:
+        "200":
+          description: Usuarios sin `passwordHash`
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/User" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      tags: [Users]
+      summary: Crear usuario (ADMIN)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UserInput" }
+      responses:
+        "201":
+          description: Usuario creado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /api/users/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    patch:
+      tags: [Users]
+      summary: Cambiar nombre o rol (ADMIN)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UserUpdate" }
+      responses:
+        "200":
+          description: Usuario actualizado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/public/products:
+    get:
+      tags: [Public]
+      summary: Catálogo público
+      description: Sin sesión. Solo productos activos y campos públicos.
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/Search"
+        - $ref: "#/components/parameters/CategoryId"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Productos públicos
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaginatedPublicProducts" }
+
+  /api/health:
+    get:
+      tags: [Health]
+      summary: Estado del servicio
+      security: []
+      responses:
+        "200":
+          description: Servicio y base de datos disponibles
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+        "503":
+          description: Base de datos no disponible
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: authjs.session-token
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+    Search:
+      name: q
+      in: query
+      description: Texto libre sobre nombre o SKU.
+      schema: { type: string, maxLength: 100 }
+    CategoryId:
+      name: categoryId
+      in: query
+      schema: { type: string }
+    ProductId:
+      name: productId
+      in: query
+      schema: { type: string }
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    PageSize:
+      name: pageSize
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+
+  responses:
+    Unauthorized:
+      description: Sin sesión válida
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Forbidden:
+      description: Rol sin permiso
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: Recurso no encontrado
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Conflict:
+      description: SKU, RUC, email o nombre duplicado
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    ValidationError:
+      description: Datos inválidos (Zod)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+  schemas:
+    Role:
+      type: string
+      enum: [ADMIN, OPERATOR]
+
+    MovementType:
+      type: string
+      enum: [IN, OUT]
+
+    Category:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        productCount: { type: integer, minimum: 0 }
+
+    CategoryInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 60 }
+
+    CategoryUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 2, maxLength: 60 }
+
+    Supplier:
+      type: object
+      required: [id, name, ruc]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        ruc: { type: string, pattern: "^[0-9]{13}$" }
+        email: { type: string, format: email, nullable: true }
+        phone: { type: string, nullable: true }
+        productCount: { type: integer, minimum: 0 }
+
+    SupplierInput:
+      type: object
+      required: [name, ruc]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 100 }
+        ruc: { type: string, pattern: "^[0-9]{13}$" }
+        email: { type: string, format: email, nullable: true }
+        phone: { type: string, minLength: 7, maxLength: 15, nullable: true }
+
+    SupplierUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 2, maxLength: 100 }
+        ruc: { type: string, pattern: "^[0-9]{13}$" }
+        email: { type: string, format: email, nullable: true }
+        phone: { type: string, minLength: 7, maxLength: 15, nullable: true }
+
+    Product:
+      type: object
+      required: [id, sku, name, price, stock, minStock, active, category, supplier]
+      properties:
+        id: { type: string }
+        sku: { type: string }
+        name: { type: string }
+        price: { type: string, example: "12.50", description: "Decimal como string" }
+        stock: { type: integer, minimum: 0 }
+        minStock: { type: integer, minimum: 0 }
+        active: { type: boolean }
+        lowStock: { type: boolean, description: "`stock < minStock`" }
+        category: { $ref: "#/components/schemas/Category" }
+        supplier: { $ref: "#/components/schemas/Supplier" }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    ProductInput:
+      type: object
+      required: [sku, name, price, minStock, categoryId, supplierId]
+      properties:
+        sku: { type: string, pattern: "^[A-Z0-9-]{3,32}$" }
+        name: { type: string, minLength: 2, maxLength: 120 }
+        price: { type: string, example: "12.50", description: "≥ 0, dos decimales" }
+        minStock: { type: integer, minimum: 0 }
+        categoryId: { type: string }
+        supplierId: { type: string }
+        active: { type: boolean, default: true }
+
+    ProductUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        sku: { type: string, pattern: "^[A-Z0-9-]{3,32}$" }
+        name: { type: string, minLength: 2, maxLength: 120 }
+        price: { type: string, description: "≥ 0, dos decimales" }
+        minStock: { type: integer, minimum: 0 }
+        categoryId: { type: string }
+        supplierId: { type: string }
+        active: { type: boolean }
+
+    Movement:
+      type: object
+      required: [id, type, quantity, createdAt, product, user]
+      properties:
+        id: { type: string }
+        type: { $ref: "#/components/schemas/MovementType" }
+        quantity: { type: integer, minimum: 1 }
+        reason: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        product:
+          type: object
+          properties:
+            id: { type: string }
+            sku: { type: string }
+            name: { type: string }
+            stock: { type: integer }
+        user:
+          type: object
+          properties:
+            id: { type: string }
+            name: { type: string }
+
+    MovementInput:
+      type: object
+      required: [productId, type, quantity]
+      properties:
+        productId: { type: string }
+        type: { $ref: "#/components/schemas/MovementType" }
+        quantity: { type: integer, minimum: 1, maximum: 100000 }
+        reason: { type: string, maxLength: 200 }
+
+    User:
+      type: object
+      required: [id, email, name, role]
+      properties:
+        id: { type: string }
+        email: { type: string, format: email }
+        name: { type: string }
+        role: { $ref: "#/components/schemas/Role" }
+        createdAt: { type: string, format: date-time }
+
+    UserInput:
+      type: object
+      required: [email, name, password]
+      properties:
+        email: { type: string, format: email }
+        name: { type: string, minLength: 2, maxLength: 80 }
+        password: { type: string, minLength: 8, maxLength: 72 }
+        role: { $ref: "#/components/schemas/Role" }
+
+    UserUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 2, maxLength: 80 }
+        role: { $ref: "#/components/schemas/Role" }
+
+    PublicProduct:
+      type: object
+      properties:
+        sku: { type: string }
+        name: { type: string }
+        price: { type: string }
+        stock: { type: integer }
+        category: { type: string }
+
+    PageMeta:
+      type: object
+      required: [page, pageSize, total, totalPages]
+      properties:
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+        totalPages: { type: integer }
+
+    PaginatedProducts:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/Product" }
+        meta: { $ref: "#/components/schemas/PageMeta" }
+
+    PaginatedPublicProducts:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/PublicProduct" }
+        meta: { $ref: "#/components/schemas/PageMeta" }
+
+    PaginatedMovements:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/Movement" }
+        meta: { $ref: "#/components/schemas/PageMeta" }
+
+    Health:
+      type: object
+      required: [status, db, timestamp]
+      properties:
+        status: { type: string, enum: [ok, degraded] }
+        db: { type: string, enum: [up, down] }
+        timestamp: { type: string, format: date-time }
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, requestId]
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+              enum:
+                - VALIDATION_ERROR
+                - UNAUTHORIZED
+                - FORBIDDEN
+                - NOT_FOUND
+                - CONFLICT
+                - INSUFFICIENT_STOCK
+                - INTERNAL_ERROR
+            message: { type: string, example: "Datos inválidos" }
+            requestId: { type: string, example: "req_8f2c1a" }
+            details:
+              type: object
+              additionalProperties: true
+
+security:
+  - cookieAuth: []
